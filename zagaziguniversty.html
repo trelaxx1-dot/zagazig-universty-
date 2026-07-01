@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>عنوان الصفحة الافتراضي</title>
+    
+    <meta property="og:title" content="اسم الموقع أو الخدمة العامة" />
+    <meta property="og:description" content="وصف مختصر لمحتوى الصفحة" />
+    <meta property="og:image" content="https://example.com/assets/preview.png" />
+    <meta property="og:url" content="https://example.com/page" />
+</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الخدمات الإلكترونية | جامعة الزقازيق</title>
+    <style>
+        :root { --primary-blue: #2c5e9e; --accent-orange: #f90; --bg-gray: #f4f7f6; --main-blue: #003366; --gold: #c5a059; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: var(--bg-gray); color: #333; overflow-x: hidden; }
+        
+        /* الهيدر المطور */
+        .header { background: linear-gradient(90deg, #1a3c6d, #2c5e9e); color: white; padding: 20px 0; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); border-bottom: 5px solid var(--accent-orange); }
+        .header h1 { margin: 0; font-size: 18px; }
+
+        /* شاشة التحميل المبدئية للموقع (أول ما تفتح اللينك) */
+        #site-preload {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--bg-gray); display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+        }
+
+        /* حاوية تسجيل الدخول */
+        #login-page { display: none; flex-direction: column; align-items: center; padding: 40px 20px; opacity: 0; transition: opacity 0.8s ease-in; }
+        .login-card { background: white; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 380px; overflow: hidden; border: 1px solid #ddd; }
+        .card-header { background: #f8f9fa; padding: 15px; border-bottom: 1px solid #eee; font-weight: bold; color: var(--primary-blue); text-align: center; }
+        
+        .card-body { padding: 25px; text-align: right; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; }
+        .input-group input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 16px; outline: none; }
+        
+        .btn-login { width: 100%; padding: 12px; background-color: var(--primary-blue); color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-login:hover { background-color: #1e467a; }
+
+        /* شاشة التحميل الرسمية المطورّة (السيناريو التقيل) */
+        #loader { display: none; text-align: center; padding: 150px 20px; background-color: var(--bg-gray); min-height: 100vh; }
+        .spinner { width: 60px; height: 60px; border: 6px solid #ddd; border-top: 6px solid var(--primary-blue); border-radius: 50%; animation: spin 1.2s linear infinite; margin: 0 auto 20px; }
+        
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        #progress-bar { width: 250px; height: 6px; background: #ddd; margin: 15px auto; overflow: hidden; border-radius: 3px; }
+        #bar { width: 0%; height: 100%; background: var(--accent-orange); transition: width 1s ease-in-out; }
+
+        .info-alert { background: #003366; color: white; padding: 15px; border-radius: 5px; max-width: 380px; margin-top: 25px; font-size: 13px; line-height: 1.6; border-right: 5px solid var(--accent-orange); text-align: center; }
+
+        /* ستايل صفحة النتيجة مع تأثير الظهور وحدة وحدة (Fade In Down) */
+        #result-page { display: none; padding: 8px; background-color: #f7f9fa; color: #000; min-height: 100vh; }
+        .result-container { 
+            max-width: 100%; margin: 0 auto; background: #fff; padding: 12px; border-radius: 4px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #ccc;
+            opacity: 0; transform: translateY(-30px);
+            transition: opacity 1.5s ease-out, transform 1.5s ease-out; /* تأثير الظهور التدريجي الثقيل */
+        }
+        
+        .result-container h2 { text-align: right; color: #000; border-bottom: 1.5px solid #000; padding-bottom: 5px; margin-top: 5px; margin-bottom: 15px; font-size: 16px; font-weight: bold; text-decoration: underline; }
+        .section-title { font-weight: bold; font-size: 13px; margin-top: 15px; margin-bottom: 5px; text-decoration: underline; color: #000; }
+        
+        .info-table { width: 100%; margin-bottom: 10px; border: none; border-collapse: collapse; }
+        .info-table td { border: none; padding: 3px 0; font-size: 11px; text-align: right; vertical-align: top; color: #000; }
+        .info-label { font-weight: bold; white-space: nowrap; }
+        .info-value { color: #333; padding-left: 5px; }
+        
+        .highlight-box { background-color: #eaeaea; padding: 8px; margin-bottom: 10px; border: 1px solid #bbb; }
+        .gpa-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        .gpa-table td { border: none; padding: 4px 2px; font-size: 12px; text-align: right; color: #000; }
+        
+        .table-data { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10px; text-align: center; }
+        .table-data th, .table-data td { border: 1px solid #000; padding: 5px 2px; color: #000; }
+        .table-data th { background-color: #f2f2f2; font-weight: bold; }
+        
+        .footer-result { margin-top: 20px; font-size: 10px; color: #000; display: flex; justify-content: space-between; border-top: 1px solid #ccc; padding-top: 8px; }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة لاج تحميل الموقع المبدئية عند فتح الرابط -->
+    <div id="site-preload">
+        <div class="spinner"></div>
+        <div style="font-weight: bold; color: var(--main-blue); font-size: 14px;">جاري تهيئة نظام إدارة الجامعة وبوابة الطالب الإلكترونية...</div>
+    </div>
+
+    <!-- الهيدر الخارجي -->
+    <div id="main-header" class="header" style="display: none; opacity: 0; transition: opacity 0.8s;">
+        <h1>بوابة الخدمات الإلكترونية</h1>
+        <div style="font-size: 14px; opacity: 0.9;">جامعة الزقازيق - مركز تقنية المعلومات</div>
+    </div>
+
+    <!-- صفحة تسجيل الدخول -->
+    <div id="login-page">
+        <div class="login-card">
+            <div class="card-header">🔐 تسجيل دخول الطالب</div>
+            <div class="card-body">
+                <div class="input-group">
+                    <label>كود الطالب</label>
+                    <input type="text" id="studentCode" placeholder="أدخل كود الطالب">
+                </div>
+                <div class="input-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="password" placeholder="الرقم القومي">
+                </div>
+                <button class="btn-login" onclick="heavyLoad()">دخول النظام</button>
+            </div>
+        </div>
+        <div class="info-alert">
+            <strong>تنبيه هام:</strong> مشروع محو الأمية متطلب أساسي للتخرج. يرجى مراجعة وحدة تعليم الكبار Talem Kabar على فيسبوك.
+        </div>
+    </div>
+
+    <!-- شاشة التحميل الرسمية بالدائرة الدوارة واللاج والرسائل التقيلة -->
+    <div id="loader">
+        <div class="spinner"></div>
+        <div id="status-text" style="font-weight: bold; color: var(--main-blue); font-size: 15px;">جاري الاتصال بالسيرفر المركزي...</div>
+        <div id="progress-bar">
+            <div id="bar"></div>
+        </div>
+    </div>
+
+    <!-- صفحة النتيجة الرسمية كاملة -->
+    <div id="result-page">
+        <div class="result-container" id="resultCard">
+            <h2>بيانات الطالب:</h2>
+            
+            <table class="info-table">
+                <tr>
+                    <td class="info-label" style="width: 20%;">أسم الطالب :</td>
+                    <td class="info-value" style="width: 45%;">احمد هشام ابراهيم الدسوقي احمد همام</td>
+                    <td class="info-label" style="width: 20%;">عام الإلتحاق :</td>
+                    <td class="info-value" style="width: 15%;">2025-2026</td>
+                </tr>
+                <tr>
+                    <td class="info-label">الجنسية :</td>
+                    <td class="info-value">مصري</td>
+                    <td class="info-label">محل الميلاد :</td>
+                    <td class="info-value">مصر/ الدقهليه</td>
+                </tr>
+                <tr>
+                    <td class="info-label">حالة القيد :</td>
+                    <td class="info-value">مقيد</td>
+                    <td class="info-label">تاريخ الميلاد :</td>
+                    <td class="info-value">2007/11/11</td>
+                </tr>
+            </table>
+
+            <div style="font-size: 11px; font-weight: bold; margin-bottom: 12px; text-align: right;">
+                مستوى الدراسة : <span style="font-weight: normal;">المستوى الاول / الفصل الدراسي الثاني</span>
+            </div>
+
+            <div class="section-title">المعدل التراكمي:</div>
+            <table class="gpa-table">
+                <tr>
+                    <td><strong>التقدير :</strong> A</td>
+                    <td><strong>النقاط :</strong> 3.38</td>
+                    <td><strong>الساعات المجتازة :</strong> 14</td>
+                </tr>
+            </table>
+
+            <div class="highlight-box">
+                <table class="info-table" style="margin-bottom: 0;">
+                    <tr>
+                        <td class="info-label" style="width: 25%;">العام الأكاديمي :</td>
+                        <td class="info-value" style="width: 25%;">2025-2026</td>
+                        <td class="info-label" style="width: 22%;">القسم/الشعبة :</td>
+                        <td class="info-value" style="width: 28%;">برنامج الذكاء الاصطناعي وعلوم البيانات</td>
+                    </tr>
+                </table>
+                <div style="font-size: 11px; font-weight: bold; margin-top: 5px; text-align: right;">
+                    المستوى/الفصل : <span style="font-weight: normal;">المستوى الاول / الصف الدراسي الثاني</span>
+                </div>
+            </div>
+
+            <div class="section-title">تراكمي الفصل:</div>
+            <table class="gpa-table">
+                <tr>
+                    <td><strong>التقدير :</strong> A</td>
+                    <td><strong>النقاط :</strong> 3.38</td>
+                    <td><strong>الساعات المجتازة :</strong> 14</td>
+                </tr>
+            </table>
+
+            <div class="section-title">نتيجة الفصل:</div>
+            <table class="gpa-table">
+                <tr>
+                    <td><strong>التقدير :</strong> A</td>
+                    <td><strong>النقاط :</strong> 3.38</td>
+                    <td><strong>الساعات المجتازة :</strong> 14</td>
+                </tr>
+            </table>
+
+            <table class="table-data">
+                <thead>
+                    <tr>
+                        <th>م</th>
+                        <th>كود المقرر</th>
+                        <th>اسم المقرر</th>
+                        <th>عظمى</th>
+                        <th>صغرى</th>
+                        <th>ساعات</th>
+                        <th>درجة</th>
+                        <th>تقدير</th>
+                        <th>ناجح</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>0</td>
+                        <td>CS212</td>
+                        <td>القضايا الأخلاقية في الحوسبة</td>
+                        <td>A+</td>
+                        <td>D</td>
+                        <td>2</td>
+                        <td>2.86</td>
+                        <td>B</td>
+                        <td>✓</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>CS111</td>
+                        <td>برمجة الحاسب II</td>
+                        <td>A+</td>
+                        <td>D</td>
+                        <td>3</td>
+                        <td>3.84</td>
+                        <td>A+</td>
+                        <td>✓</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>BS102</td>
+                        <td>التصميم المنطقي</td>
+                        <td>A+</td>
+                        <td>D</td>
+                        <td>3</td>
+                        <td>3.47</td>
+                        <td>A</td>
+                        <td>✓</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>HU111</td>
+                        <td>تراكيب محددة</td>
+                        <td>A+</td>
+                        <td>D</td>
+                        <td>3</td>
+                        <td>2.9</td>
+                        <td>B</td>
+                        <td>✓</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>BS222</td>
+                        <td>بحوث عمليات</td>
+                        <td>A+</td>
+                        <td>D</td>
+                        <td>3</td>
+                        <td>3.1</td>
+                        <td>B+</td>
+                        <td>✓</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>CS200</td>
+                        <td>رياضيات II</td>
+                        <td>A+</td>
+                        <td>D</td>
+                        <td>3</td>
+                        <td>3.33</td>
+                        <td>A</td>
+                        <td>✓</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="footer-result">
+                <span>صفحة 1 من 1</span>
+                <span>المصدر قاعدة بيانات نظم المعلومات الادارية</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. لاج فتح الموقع أول مرة (3 ثواني تحميل أولي)
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById("site-preload").style.display = "none";
+                
+                const header = document.getElementById("main-header");
+                const loginPage = document.getElementById("login-page");
+                
+                header.style.display = "block";
+                loginPage.style.display = "flex";
+                
+                setTimeout(() => {
+                    header.style.opacity = "1";
+                    loginPage.style.opacity = "1";
+                }, 50);
+            }, 3000); 
+        });
+
+        // عداد للمهات والتحكم في المحاولة الأولى
+        let loginAttempts = 0;
+
+        // 2. دالة التحميل التقيل والربط الذكي
+        function heavyLoad() {
+            const user = document.getElementById("studentCode").value.trim();
+            const pass = document.getElementById("password").value.trim();
+
+            if (user === "20912025100651" && pass === "30711111206315") {
+                loginAttempts++; // زيادة عدد المحاولات
+
+                // إخفاء صفحة الدخول وإظهار شاشة التحميل التقيلة
+                document.getElementById("login-page").style.display = "none";
+                document.getElementById("loader").style.display = "block";
+                
+                const status = document.getElementById('status-text');
+                const bar = document.getElementById('bar');
+                
+                // خطوات التحميل الطويلة المخصصة لإعطاء إيحاء بالضغط
+                const steps = [
+                    {msg: "جاري التحقق من صلاحية كود الطالب والأمان...", time: 2500, prog: "20%"},
+                    {msg: "استدعاء السجل المدني وفحص حالة القيد الحالية...", time: 3500, prog: "45%"},
+                    {msg: "جاري قراءة الجداول واستدعاء درجات المقررات من قاعدة بيانات (SQL)...", time: 4000, prog: "75%"},
+                    {msg: "توليد كود الحماية المشفر وتجهيز واجهة العرض الأكاديمية...", time: 2500, prog: "100%"}
+                ];
+
+                let i = 0;
+                function next() {
+                    if (i < steps.length) {
+                        status.innerText = steps[i].msg;
+                        bar.style.width = steps[i].prog;
+                        setTimeout(next, steps[i].time);
+                        i++;
+                    } else {
+                        // لو دي المحاولة الأولى.. هنفشل بشكل تبدو فيه المشكلة من السيرفر
+                        if (loginAttempts === 1) {
+                            document.getElementById('loader').style.display = 'none';
+                            document.getElementById("login-page").style.display = "flex";
+                            // تصفير شريط التحميل عشان المرة التانية يبدأ من الأول
+                            bar.style.width = "0%"; 
+                            alert("⚠️ خطأ في الاستجابة (Server Timeout). السيرفر المركزي مشغول حالياً، يرجى إعادة إرسال الطلب مرة أخرى.");
+                        } else {
+                            // المحاولة الثانية: نجاح مئة بالمئة وظهور النتيجة
+                            document.getElementById('loader').style.display = 'none';
+                            document.getElementById("main-header").style.display = "none";
+                            
+                            const resultPage = document.getElementById("result-page");
+                            const resultCard = document.getElementById("resultCard");
+                            
+                            resultPage.style.display = "block";
+                            
+                            // تأثير حركة الظهور "وحدة وحدة" بنعومة خرافية
+                            setTimeout(() => {
+                                resultCard.style.opacity = "1";
+                                resultCard.style.transform = "translateY(0)";
+                            }, 150);
+                        }
+                    }
+                }
+                
+                setTimeout(next, 500);
+
+            } else {
+                alert("⚠️ البيانات غير صحيحة! تأكد من كود الطالب وكلمة المرور.");
+            }
+        }
+    </script>
+</body>
+</html>
